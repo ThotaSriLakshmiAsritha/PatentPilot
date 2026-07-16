@@ -8,7 +8,7 @@ For the current implementation snapshot, see [STATUS.md](STATUS.md).
 
 ---
 
-## 📐 Architecture
+## Architecture
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -29,7 +29,7 @@ For the current implementation snapshot, see [STATUS.md](STATUS.md).
 │  └──────┬──────────┬──────────┬──────────┬──────────┬──────────┘ │
 │         │          │          │          │          │            │
 │  ┌──────▼───┐ ┌────▼─────┐ ┌─▼────┐ ┌──▼───┐ ┌───▼────┐          │
-│  │ Molecule │ │Retrieval │ │Valid- │ │Risk  │ │Analysis│         │
+│  │ Molecule │ │Retrieval │ │Valid-│ │Risk  │ │Analysis│         │
 │  │Validation│ │  Agent   │ │ation │ │Score │ │ Agent  │          │
 │  │ (RDKit)  │ │          │ │Agent │ │Module│ │(Gemini)│          │
 │  └──────────┘ │ ┌──────┐ │ └──────┘ └──────┘ └────────┘          │
@@ -50,6 +50,41 @@ For the current implementation snapshot, see [STATUS.md](STATUS.md).
 ```
 
 Note: the live retrieval flow uses SureChEMBL for discovery and EPO OPS for bibliographic/legal-status enrichment when EPO credentials are configured. Missing EPO fields remain nullable and are surfaced as uncertainty.
+
+### Architecture Diagram
+
+```mermaid
+flowchart TB
+    user[User / Browser]
+    frontend[Next.js Frontend<br/>:3000]
+    backend[FastAPI Backend<br/>:8000]
+    moleculeForm[Molecule Form]
+    patentWorkspace[Patent Workspace]
+    reportView[Report View]
+    historyPage[History Page]
+    coordinator[Coordinator Agent<br/>Deterministic pipeline]
+    validation[Molecule Validation<br/>RDKit]
+    retrieval[Retrieval Agent]
+    surechembl[SureChEMBL]
+    epo[EPO OPS]
+    validationAgent[Validation Agent]
+    riskScore[Risk Score Module]
+    analysis[Analysis Agent<br/>Gemini]
+    report[Report Agent]
+    history[History Agent]
+    mongo[(MongoDB)]
+
+    user --> frontend
+    frontend --> moleculeForm
+    frontend --> patentWorkspace
+    frontend --> reportView
+    frontend --> historyPage
+    frontend -->|HTTP REST API| backend
+    backend --> coordinator --> validation --> retrieval --> validationAgent --> riskScore --> analysis --> report --> history --> mongo
+    retrieval --> surechembl
+    retrieval --> epo
+    validationAgent -->|retry if needed| retrieval
+```
 
 ### Component Responsibilities
 
