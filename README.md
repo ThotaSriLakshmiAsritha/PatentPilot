@@ -8,6 +8,19 @@ For the current implementation snapshot, see [STATUS.md](STATUS.md).
 
 ---
 
+## Screenshots
+
+### Landing Page
+![PatentPilot landing page](pics_in_readme/p11.png)
+
+### Molecule Analysis Form
+![PatentPilot analyze molecule page](pics_in_readme/p12.png)
+
+### Search History
+![PatentPilot search history page](pics_in_readme/p13.png)
+
+---
+
 ## Architecture
 
 ```
